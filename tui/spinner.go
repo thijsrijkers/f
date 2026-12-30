@@ -3,7 +3,6 @@ package tui
 import (
 	"fmt"
 	"math"
-	"os"
 	"sync"
 	"time"
 )
@@ -22,14 +21,12 @@ type Spinner struct {
 
 func Start(msg string) *Spinner {
 	s := &Spinner{msg: msg, stop: make(chan struct{})}
-	if fi, err := os.Stderr.Stat(); err == nil && fi.Mode()&os.ModeCharDevice != 0 {
-		s.tty = true
-	}
+	s.tty = isTTY()
 	if !s.tty {
-		fmt.Fprintln(os.Stderr, msg)
+		write(msg + "\n")
 		return s
 	}
-	fmt.Fprint(os.Stderr, "\x1b[?25l")
+	write("\x1b[?25l")
 	s.wg.Add(1)
 	go s.run()
 	return s
@@ -42,7 +39,7 @@ func (s *Spinner) run() {
 	for i := 0; ; i++ {
 		pulse := 0.5 - 0.5*math.Cos(float64(i)*0.25)
 		glyph := fg(gradient(sage[1:], pulse), frames[i%len(frames)])
-		fmt.Fprintf(os.Stderr, "\r%s %s\x1b[K", glyph, fg(runningColor, s.msg))
+		write(fmt.Sprintf("\r%s %s\x1b[K", glyph, fg(runningColor, s.msg)))
 		select {
 		case <-s.stop:
 			return
@@ -58,11 +55,11 @@ func (s *Spinner) Fail(msg string) { s.finish(fg(failColor, "✗"), msg) }
 func (s *Spinner) finish(symbol, msg string) {
 	s.once.Do(func() {
 		if !s.tty {
-			fmt.Fprintln(os.Stderr, msg)
+			write(msg + "\n")
 			return
 		}
 		close(s.stop)
 		s.wg.Wait()
-		fmt.Fprintf(os.Stderr, "\r%s %s\x1b[K\n\x1b[?25h", symbol, msg)
+		write(fmt.Sprintf("\r%s %s\x1b[K\n\x1b[?25h", symbol, msg))
 	})
 }
