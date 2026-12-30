@@ -5,6 +5,7 @@ import (
 	"math"
 	"os"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -82,8 +83,8 @@ func classAt(x, y int, s float64) int {
 type cell struct {
 	param   string // resting colour, "" when empty
 	r, g, b int
-	x, y    float64 
-	top     bool  
+	x, y    float64
+	top     bool
 }
 
 func newCell(x, y int, s float64) cell {
@@ -157,7 +158,7 @@ func (l logo) render(color func(cell) string, spark string) []string {
 
 const (
 	fadeDur    = 450 * time.Millisecond
-	fadeBand   = 12.0 
+	fadeBand   = 12.0
 	shineDur   = 420 * time.Millisecond
 	shineBand  = 5.0
 	shineSlant = 0.6
@@ -200,7 +201,7 @@ func (l logo) frame(t time.Duration) ([]string, bool) {
 }
 
 func Splash() {
-	if !isTTY() {
+	if !isTTY(os.Stderr) {
 		return
 	}
 	l := newLogo(logoScale)
@@ -209,7 +210,11 @@ func Splash() {
 	out.Unlock()
 	write(strings.Repeat("\n", len(l)/2))
 
+	hideCursor()
+	animating.Add(1)
 	go func() {
+		defer animating.Done()
+		defer showCursor()
 		begin := time.Now()
 		tick := time.NewTicker(16 * time.Millisecond)
 		defer tick.Stop()
@@ -224,17 +229,21 @@ func Splash() {
 	}()
 }
 
+var animating sync.WaitGroup
+
+func Wait() { animating.Wait() }
+
 func drawAt(start int, rows []string) {
 	out.Lock()
 	defer out.Unlock()
 	var b strings.Builder
-	fmt.Fprintf(&b, "\x1b7\x1b[%dA\r", out.lines-start)
+	fmt.Fprintf(&b, "\x1b[?2026h\x1b7\x1b[%dA\r", out.lines-start)
 	for i, r := range rows {
 		if i > 0 {
 			b.WriteString("\x1b[B\r")
 		}
 		b.WriteString(r)
 	}
-	b.WriteString("\x1b8")
+	b.WriteString("\x1b8\x1b[?2026l")
 	os.Stderr.WriteString(b.String())
 }

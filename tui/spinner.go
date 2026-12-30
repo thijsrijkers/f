@@ -3,6 +3,7 @@ package tui
 import (
 	"fmt"
 	"math"
+	"os"
 	"sync"
 	"time"
 )
@@ -21,12 +22,12 @@ type Spinner struct {
 
 func Start(msg string) *Spinner {
 	s := &Spinner{msg: msg, stop: make(chan struct{})}
-	s.tty = isTTY()
+	s.tty = isTTY(os.Stderr)
 	if !s.tty {
 		write(msg + "\n")
 		return s
 	}
-	write("\x1b[?25l")
+	hideCursor()
 	s.wg.Add(1)
 	go s.run()
 	return s
@@ -60,6 +61,7 @@ func (s *Spinner) finish(symbol, msg string) {
 		}
 		close(s.stop)
 		s.wg.Wait()
-		write(fmt.Sprintf("\r%s %s\x1b[K\n\x1b[?25h", symbol, msg))
+		write(fmt.Sprintf("\r%s %s\x1b[K\n", symbol, msg))
+		showCursor()
 	})
 }

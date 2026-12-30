@@ -37,9 +37,18 @@ The F compiler translates F source code into C, and then uses an existing C comp
  
 The runtime is deliberately small, in the spirit of C and Rust. It contains startup code, a fast arena allocator, error handling for panics and, later on, a lightweight task scheduler.
  
-## Project status
- 
-F is in the design phase. The rules for memory and the plan for the compiler are described in principe.md, which is the main reference for how the language should work and how it will be built.
+## Next steps
+
+The first goal is a compiler that runs a tiny F program from start to finish, using only functions, integers, booleans, `if`, loops and `print`.
+
+1. **CLI**: add `f run file.f`.
+2. **Lexer**: turn text into tokens, keeping the line and column of each.
+3. **Parser**: turn tokens into a small syntax tree (functions, `if`, `for`, `return`, expressions).
+4. **Type checker**: only `int` and `bool`, with clear error locations.
+5. **C output**: write C, compile it with `cc` and run the binary.
+6. **Tests**: example `.f` programs with expected output, checked by `go test`.
+
+Once a recursive `fib` runs from start to finish, the next step is strings, structs and arenas.
  
 ## Contributing
  

@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"io"
 	"os"
 	"strings"
 	"sync"
@@ -8,17 +9,42 @@ import (
 
 var out struct {
 	sync.Mutex
-	lines int
+	lines  int
+	hiders int // how many animations currently need the cursor hidden
 }
 
-func write(s string) {
+func write(s string) { writeTo(os.Stderr, s) }
+
+func writeTo(w io.Writer, s string) {
 	out.Lock()
 	defer out.Unlock()
-	out.lines += strings.Count(s, "\n")
-	os.Stderr.WriteString(s)
+	if isTTY(w) {
+		out.lines += strings.Count(s, "\n")
+	}
+	io.WriteString(w, s)
 }
 
-func isTTY() bool {
-	fi, err := os.Stderr.Stat()
+func hideCursor() {
+	out.Lock()
+	defer out.Unlock()
+	if out.hiders++; out.hiders == 1 {
+		os.Stderr.WriteString("\x1b[?25l")
+	}
+}
+
+func showCursor() {
+	out.Lock()
+	defer out.Unlock()
+	if out.hiders--; out.hiders == 0 {
+		os.Stderr.WriteString("\x1b[?25h")
+	}
+}
+
+func isTTY(w io.Writer) bool {
+	f, ok := w.(*os.File)
+	if !ok {
+		return false
+	}
+	fi, err := f.Stat()
 	return err == nil && fi.Mode()&os.ModeCharDevice != 0
 }
