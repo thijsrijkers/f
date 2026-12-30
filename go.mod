@@ -1,3 +1,3 @@
-module github.com/thijsrijkers/f
+module f
 
 go 1.27.4
