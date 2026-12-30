@@ -15,5 +15,8 @@ jobs:
         with:
           go-version-file: go.mod
 
-      - name: Run tests
-        run: go test ./tests/
+      - name: Lint
+        run: make lint
+
+      - name: Test
+        run: make test

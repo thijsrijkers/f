@@ -1,4 +1,6 @@
 <img src="assets/logo.svg" alt="F" width="80">
+
+[![Tests](https://github.com/thijsrijkers/f/actions/workflows/test.yml/badge.svg)](https://github.com/thijsrijkers/f/actions/workflows/test.yml)
  
 F, also called F lang, is a small, Go like programming language that manages memory without a garbage collector. The goal is a language that is easy to read, easy to reason about, and fast, where you can understand how long every value lives just by looking at the code.
  
@@ -40,7 +42,10 @@ The runtime is deliberately small, in the spirit of C and Rust. It contains star
 ## Running the tests
 
 ```sh
-go test ./tests/
+make test   # run the tests
+make lint   # gofmt + go vet
+make fmt    # format all Go files
+make ci     # lint + test, same as CI
 ```
 
 All tests live in `tests/`, with example F programs in `tests/fixtures/`.
