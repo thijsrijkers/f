@@ -10,7 +10,7 @@ var sage = []int{23, 65, 71, 72, 108, 114, 151}
 var (
 	successColor = solid(sage[5])
 	failColor    = solid(174)
-	runningColor = solid(252) 
+	runningColor = solid(252)
 )
 
 var trueColor = os.Getenv("COLORTERM") == "truecolor" || os.Getenv("COLORTERM") == "24bit"

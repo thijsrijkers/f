@@ -1,4 +1,4 @@
-# F
+<img src="assets/logo.svg" alt="F" width="80">
  
 F, also called F lang, is a small, Go like programming language that manages memory without a garbage collector. The goal is a language that is easy to read, easy to reason about, and fast, where you can understand how long every value lives just by looking at the code.
  
