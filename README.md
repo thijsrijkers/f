@@ -39,17 +39,19 @@ The F compiler translates F source code into C, and then uses an existing C comp
  
 The runtime is deliberately small, in the spirit of C and Rust. It contains startup code, a fast arena allocator, error handling for panics and, later on, a lightweight task scheduler.
 
-## Running the tests
+## Development
+
+Run `make` to see all commands. The most common ones:
 
 ```sh
 make test   # run the tests
-make lint   # gofmt + go vet
+make lint   # go vet + formatting check
 make fmt    # format all Go files
 make ci     # lint + test, same as CI
 ```
 
 All tests live in `tests/`, with example F programs in `tests/fixtures/`.
- 
+
 ## Next steps
 
 The first goal is a compiler that runs a tiny F program from start to finish, using only functions, integers, booleans, `if`, loops and `print`.
