@@ -1,42 +1,65 @@
 package tui
 
 import (
+	"fmt"
 	"io"
 	"os"
 	"strings"
 	"sync"
 )
 
-var out struct {
+const (
+	reset         = "\x1b[0m"
+	hideCursorSeq = "\x1b[?25l"
+	showCursorSeq = "\x1b[?25h"
+	saveCursor    = "\x1b7"
+	restoreCursor = "\x1b8"
+	cursorDown    = "\x1b[B"
+	clearToEnd    = "\x1b[K"
+	beginFrame    = "\x1b[?2026h"
+	endFrame      = "\x1b[?2026l"
+)
+
+func cursorUp(n int) string { return fmt.Sprintf("\x1b[%dA", n) }
+
+var terminal struct {
 	sync.Mutex
-	lines  int
-	hiders int // how many animations currently need the cursor hidden
+	lines        int
+	cursorHiders int
 }
 
 func write(s string) { writeTo(os.Stderr, s) }
 
 func writeTo(w io.Writer, s string) {
-	out.Lock()
-	defer out.Unlock()
+	terminal.Lock()
+	defer terminal.Unlock()
 	if isTTY(w) {
-		out.lines += strings.Count(s, "\n")
+		terminal.lines += strings.Count(s, "\n")
 	}
 	io.WriteString(w, s)
 }
 
+func linesWritten() int {
+	terminal.Lock()
+	defer terminal.Unlock()
+	return terminal.lines
+}
+
 func hideCursor() {
-	out.Lock()
-	defer out.Unlock()
-	if out.hiders++; out.hiders == 1 {
-		os.Stderr.WriteString("\x1b[?25l")
+	terminal.Lock()
+	defer terminal.Unlock()
+	terminal.cursorHiders++
+	if terminal.cursorHiders == 1 {
+		os.Stderr.WriteString(hideCursorSeq)
 	}
 }
 
 func showCursor() {
-	out.Lock()
-	defer out.Unlock()
-	if out.hiders--; out.hiders == 0 {
-		os.Stderr.WriteString("\x1b[?25h")
+	terminal.Lock()
+	defer terminal.Unlock()
+	terminal.cursorHiders--
+	if terminal.cursorHiders == 0 {
+		os.Stderr.WriteString(showCursorSeq)
 	}
 }
 
@@ -45,6 +68,6 @@ func isTTY(w io.Writer) bool {
 	if !ok {
 		return false
 	}
-	fi, err := f.Stat()
-	return err == nil && fi.Mode()&os.ModeCharDevice != 0
+	info, err := f.Stat()
+	return err == nil && info.Mode()&os.ModeCharDevice != 0
 }

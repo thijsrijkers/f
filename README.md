@@ -36,6 +36,14 @@ There is no garbage collector, no reference counting and no manual free. The lif
 The F compiler translates F source code into C, and then uses an existing C compiler such as GCC or Clang to produce the final program. This gives F fast output and support for nearly every platform from day one, the same approach used by Nim.
  
 The runtime is deliberately small, in the spirit of C and Rust. It contains startup code, a fast arena allocator, error handling for panics and, later on, a lightweight task scheduler.
+
+## Running the tests
+
+```sh
+go test ./tests/
+```
+
+All tests live in `tests/`, with example F programs in `tests/fixtures/`.
  
 ## Next steps
 
